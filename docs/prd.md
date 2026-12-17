@@ -59,14 +59,14 @@ vérifier.
 | 1. Compte organisateur (inscription, connexion) | 2 | Classique |
 | 2. Liste des événements de l'organisateur ; création d'un événement pré-créé, non ouvert, avec un nom ; la date d'ouverture peut être fixée plus tard | 2 | Formulaire + persistance + liste |
 | 3. Achat de jetons : l'organisateur choisit la quantité, 1 jeton = 1 événement, rachat sans limite, solde visible ; factures fournies par le prestataire de paiement | 4 | Un paiement confirmé doit créditer le solde exactement une fois, même si la confirmation arrive en retard ou en double |
-| 4. QR code de l'événement et PDF à imprimer, téléchargeables depuis l'espace de l'événement dès que la date d'ouverture est confirmée, pour être posés sur les tables à l'avance | 2 | Générés à partir de l'événement |
+| 4. QR code de l'événement et PDF à imprimer portant le nom de l'événement, téléchargeables depuis l'espace de l'événement dès que la date d'ouverture est confirmée, pour être posés sur les tables à l'avance | 2 | Générés à partir de l'événement |
 | 5. Page invité : mention RGPD avant le premier envoi, saisie du nom et du prénom, puis envoi de photos et vidéos en qualité d'origine | 4 | Fichiers de plusieurs centaines de Mo envoyés depuis un mobile, sur un réseau de salle instable, sans perte ni dégradation |
 | 6. Cycle de vie de l'événement : l'organisateur fixe une date d'ouverture (aujourd'hui ou plus tard) et la confirme, après un avertissement clair qu'il n'y aura pas de retour en arrière ; la confirmation consomme 1 jeton (impossible avec un solde à zéro) et la date n'est plus modifiable ; l'événement s'ouvre automatiquement à cette date et se ferme automatiquement 2 semaines après, ou plus tôt si l'organisateur le ferme manuellement ; pas de réouverture ; message clair pour les invités selon l'état (pas encore ouvert, ouvert, fermé) | 3 | Plusieurs états et transitions déclenchées par le temps ; un jeton consommé à tort ne se récupère pas |
 | 7. Modération a posteriori : tout média est publié dès l'envoi ; l'organisateur peut supprimer tout média, l'invité les siens ; aucune suppression après la fermeture. Une suppression est définitive : le média sort du zip, sa place est rendue au quota, et il disparaît aussitôt de tous les écrans connectés | 2 | Deux droits de suppression, bornés par l'état |
 | 8. Galerie de l'événement : liste, filtre par auteur et par type, défilement photo par photo rapide et fluide sur mobile, tablette et PC. Visible des invités tant que l'événement est ouvert ; après la fermeture, seul l'organisateur la voit, depuis son espace | 3 | Navigation fluide sur de gros volumes de médias, sur tous les écrans |
 | 9. Galerie en temps réel : chaque média envoyé apparaît aussitôt chez tous les invités et l'organisateur | 5 | Des dizaines d'écrans connectés en même temps pendant toute la soirée — gardé car c'est le cœur de valeur |
 | 10. Zip de tout l'événement, préparé à la fermeture, un dossier par invité (suffixé en cas d'homonymie : deux contributeurs = deux dossiers) ; téléchargé par l'organisateur | 4 | Archive de plusieurs dizaines de Go, prête sans que l'organisateur attende devant l'écran |
-| 11. Suppression automatique des médias et du zip : à la fin de la conservation (2 semaines après la fermeture par défaut ; l'organisateur peut la raccourcir, jamais l'allonger) si le zip a été téléchargé au moins une fois ; sinon repoussée, avec un avertissement dans l'espace de l'organisateur, jusqu'à un plafond absolu de 30 jours après la fermeture, où elle a lieu quoi qu'il arrive | 3 | Plusieurs cas, déclenchés par le temps ; une erreur détruit des souvenirs ou garde des données trop longtemps |
+| 11. Suppression automatique des médias et du zip 30 jours après la fermeture, quoi qu'il arrive ; la date de suppression est affichée dans l'espace de l'organisateur | 2 | Une seule échéance déclenchée par le temps ; une erreur détruit des souvenirs ou garde des données trop longtemps |
 | 12. Quota de 50 Go par événement : jauge pour l'organisateur, envoi refusé avec un message clair une fois plein | 2 | Un plafond vérifié à chaque envoi |
 | 13. Exclusion d'un invité : depuis la galerie filtrée sur son nom, l'organisateur l'exclut tant que l'événement est ouvert ; tous ses médias sont supprimés définitivement (mêmes effets qu'à la ligne 7), il ne peut plus rien voir ni envoyer pour cet événement et voit un message clair. Le moyen de reconnaître son appareil doit résister autant que raisonnablement possible à la navigation privée ; une adresse IP ne suffit pas (Wi-Fi de salle et 4G partagent une même IP) | 4 | Reconnaître un appareil sans compte, dans le cadre du RGPD et d'ePrivacy |
 | 14. E-mail à l'organisateur quand le zip est prêt, avec un lien vers son espace | 3 | Envoi par un service externe ; un e-mail perdu laisse l'organisateur sans nouvelles |
@@ -76,8 +76,8 @@ Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / sever
 Chronologie d'un événement : pré-création (sans date) → confirmation de la date d'ouverture
 (irréversible, consomme 1 jeton ; QR code et PDF disponibles) → ouverture automatique à la date
 → fermeture (manuelle à tout moment, sinon automatique 2 semaines après ; préparation du zip, e-mail à l'organisateur ; page
-invité inaccessible) → conservation (2 semaines par défaut, raccourcissable ; galerie visible
-de l'organisateur seul) → suppression automatique (règle de la ligne 11).
+invité inaccessible) → conservation (galerie visible de l'organisateur seul) → suppression automatique 30 jours
+après la fermeture.
 
 Limite assumée : sans compte invité, une personne déterminée peut contourner l'exclusion. Le but
 est d'arrêter le perturbateur ordinaire.
@@ -95,6 +95,7 @@ est d'arrêter le perturbateur ordinaire.
 - Toute remise : par lot de jetons, pour les professionnels, codes promo
 - Tout autre moyen de paiement que celui retenu
 - Formules multiples ou options payantes (stockage au-delà de 50 Go, conservation prolongée)
+- Choix de la durée de conservation par l'organisateur (fixe : 30 jours après la fermeture)
 - Plusieurs organisateurs ou co-administrateurs sur un même événement ; comptes d'équipe pour les agences
 - Espace distinct pour le client du professionnel (il est un invité)
 - Marque blanche : personnalisation de la page, du PDF ou du domaine aux couleurs du professionnel
@@ -142,6 +143,6 @@ est d'arrêter le perturbateur ordinaire.
 4. Disposition à payer : au moins 3 événements payés sur les 10 premiers organisateurs inscrits.
 5. Temps gagné : sur l'événement test, aucune relance nécessaire de l'organisateur, et zip
    complet disponible moins de 24 h après la fermeture.
-6. Aucun média stocké au-delà du plafond de 30 jours après la fermeture.
+6. Aucun média stocké au-delà de 30 jours après la fermeture.
 7. Rentabilité : au 12e mois après la première mise en production, au moins 25 événements
    payés par mois (environ 2 000 € de CA mensuel, ≥ 1 200 € net).
