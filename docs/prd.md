@@ -5,27 +5,42 @@
 Lors d'un événement (mariage, anniversaire, soirée), les photos et vidéos sont prises par un
 prestataire et par de nombreux invités avec leur téléphone. L'organisateur (le couple, la
 personne qui fête, ou le professionnel qui gère l'événement) doit ensuite récupérer tous ces
-fichiers auprès de chacun. Aujourd'hui, chaque personne doit les lui envoyer elle-même ; les
-moyens exacts utilisés ne sont pas encore connus.
+fichiers auprès de chacun : chaque personne doit les lui envoyer elle-même. Les canaux utilisés
+aujourd'hui ne sont pas encore connus — à vérifier auprès d'organisateurs.
 
 Ce que ça coûte : beaucoup de temps pour récupérer et trier, des médias perdus, et une qualité
-dégradée par les canaux d'envoi.
+dégradée par les canaux d'envoi. Non chiffré à ce jour.
 
 ### Target users
 - **Organisateur** — un particulier (couple, anniversaire, soirée) ou un professionnel (wedding
-  planner, gérant de salle). Il crée et nomme l'événement, l'ouvre et le ferme, modère, et
-  récupère l'ensemble des médias (pour lui ou pour le remettre à son client).
-- **Contributeurs** — les invités et les photographes prestataires présents, qui déposent photos
-  et vidéos pendant que l'événement est ouvert, sans compte.
-- **Spectateurs** — le client et les personnes présentes, qui voient la galerie en direct.
+  planner, gérant de salle). Il crée et nomme l'événement, fixe sa date d'ouverture, peut le
+  fermer plus tôt, modère, exclut
+  un perturbateur, et récupère l'ensemble des médias (pour lui ou pour le remettre à son client).
+- **Invité** — toute personne présente qui a scanné le QR code : invités, client du
+  professionnel, photographes prestataires. Sans compte, il voit la galerie de l'événement en
+  direct et y envoie ses photos et vidéos tant que l'événement est ouvert.
 
 Contexte d'usage : surtout sur mobile pendant l'événement, mais aussi tablette et PC.
 
+| Rôle | Voir la galerie | Envoyer | Supprimer | Exclure un invité | Télécharger le zip |
+|---|---|---|---|---|---|
+| Organisateur | oui, depuis son espace, y compris après la fermeture | — | tout média, tant que l'événement est ouvert | oui, tant que l'événement est ouvert | oui, après la fermeture |
+| Invité | oui, tant que l'événement est ouvert | oui, tant que l'événement est ouvert | ses propres médias, tant que l'événement est ouvert | non | non |
+| Invité exclu | non | non | non | non | non |
+
+Aucun média ne se télécharge à l'unité, pour personne.
+
+Un invité = un appareil reconnu + le nom et le prénom saisis. C'est cette identité qui porte le
+filtre par auteur, la suppression de « ses propres » médias, son dossier dans le zip, l'exclusion
+et le décompte des contributeurs du signal. Deux invités homonymes sont distingués partout. Un
+invité qui change d'appareil devient un autre invité.
+
 ### Hypothesis to verify
-Sans application ni compte, les invités partagent davantage leurs photos et vidéos.
+Sans application ni compte, une large part des invités partage ses photos et vidéos.
 
 Signal : lors d'un premier événement test, au moins 40 % des invités présents envoient au moins
-un média — à comparer avec un album partagé, qui fait probablement nettement moins.
+un média. Le nombre d'invités présents est demandé à l'organisateur de l'événement test, hors du
+produit ; il est comparé au nombre de contributeurs distincts.
 
 Non vérifiée avant de construire : un seul échange, avec un gérant de salle.
 
@@ -42,37 +57,46 @@ vérifier.
 | Feature | Complexity (1-5) | Why this score |
 |---|---|---|
 | 1. Compte organisateur (inscription, connexion) | 2 | Classique |
-| 2. Liste des événements de l'organisateur ; création d'un événement pré-créé, non ouvert (nom, dates, durée de conservation) | 2 | Formulaire + persistance + liste |
-| 3. Achat de jetons via Stripe : l'organisateur choisit la quantité, 1 jeton = 1 événement, rachat sans limite, solde visible ; un jeton est consommé à l'ouverture de l'événement, ouverture impossible avec un solde à zéro | 4 | Intégration de paiement, webhooks, cohérence du solde |
-| 4. QR code de l'événement et PDF à imprimer, téléchargeables depuis l'espace de l'événement | 2 | Générés à partir de l'événement |
-| 5. Page invité : saisie du nom et du prénom au premier envoi, puis envoi de photos et vidéos en qualité d'origine | 4 | Gros fichiers, vidéo, stockage objet |
-| 6. Ouverture et fermeture par l'organisateur, avec un message clair pour les invités selon l'état ; fermeture automatique au plus tard 2 semaines après l'ouverture | 3 | Plusieurs états, tâche planifiée |
-| 7. Modération a posteriori : tout média est publié dès l'envoi ; l'organisateur peut en supprimer | 2 | Une suppression |
-| 8. Galerie partagée (invités, client, organisateur) : liste, filtre par auteur et par type, carrousel fluide une photo à la fois | 3 | Liste + filtres + carrousel soigné sur mobile |
-| 9. Galerie et diaporama en temps réel : chaque média envoyé apparaît aussitôt chez tous | 4 | Push du serveur vers les écrans connectés — c'est le cœur de valeur |
-| 10. Zip de tout l'événement, généré à la fermeture, un dossier par invité ; téléchargé par l'organisateur | 4 | Archive volumineuse, générée en asynchrone, une seule fois |
-| 11. Suppression automatique des médias et du zip : à la fin de la conservation si le zip a été téléchargé au moins une fois ; sinon repoussée, avec un avertissement dans l'espace de l'organisateur, jusqu'à un plafond absolu de 30 jours après la fermeture, où elle a lieu quoi qu'il arrive | 3 | Tâches planifiées, plusieurs cas |
-| 12. Quota de 50 Go par événement : jauge pour l'organisateur, envoi refusé avec un message clair une fois plein | 2 | Compteur + contrôle à l'envoi |
-| 13. Exclusion d'un contributeur : depuis la galerie filtrée sur son nom, l'organisateur l'exclut ; tous ses médias sont retirés, il ne peut plus rien envoyer à cet événement et voit un message clair. Le moyen d'identification doit résister autant que raisonnablement possible à la navigation privée ; une adresse IP ne suffit pas (Wi-Fi de salle et 4G partagent une même IP) | 3 | États + identification d'appareil sans compte |
+| 2. Liste des événements de l'organisateur ; création d'un événement pré-créé, non ouvert, avec un nom ; la date d'ouverture peut être fixée plus tard | 2 | Formulaire + persistance + liste |
+| 3. Achat de jetons : l'organisateur choisit la quantité, 1 jeton = 1 événement, rachat sans limite, solde visible ; factures fournies par le prestataire de paiement | 4 | Un paiement confirmé doit créditer le solde exactement une fois, même si la confirmation arrive en retard ou en double |
+| 4. QR code de l'événement et PDF à imprimer, téléchargeables depuis l'espace de l'événement dès que la date d'ouverture est confirmée, pour être posés sur les tables à l'avance | 2 | Générés à partir de l'événement |
+| 5. Page invité : mention RGPD avant le premier envoi, saisie du nom et du prénom, puis envoi de photos et vidéos en qualité d'origine | 4 | Fichiers de plusieurs centaines de Mo envoyés depuis un mobile, sur un réseau de salle instable, sans perte ni dégradation |
+| 6. Cycle de vie de l'événement : l'organisateur fixe une date d'ouverture (aujourd'hui ou plus tard) et la confirme, après un avertissement clair qu'il n'y aura pas de retour en arrière ; la confirmation consomme 1 jeton (impossible avec un solde à zéro) et la date n'est plus modifiable ; l'événement s'ouvre automatiquement à cette date et se ferme automatiquement 2 semaines après, ou plus tôt si l'organisateur le ferme manuellement ; pas de réouverture ; message clair pour les invités selon l'état (pas encore ouvert, ouvert, fermé) | 3 | Plusieurs états et transitions déclenchées par le temps ; un jeton consommé à tort ne se récupère pas |
+| 7. Modération a posteriori : tout média est publié dès l'envoi ; l'organisateur peut supprimer tout média, l'invité les siens ; aucune suppression après la fermeture. Une suppression est définitive : le média sort du zip, sa place est rendue au quota, et il disparaît aussitôt de tous les écrans connectés | 2 | Deux droits de suppression, bornés par l'état |
+| 8. Galerie de l'événement : liste, filtre par auteur et par type, défilement photo par photo rapide et fluide sur mobile, tablette et PC. Visible des invités tant que l'événement est ouvert ; après la fermeture, seul l'organisateur la voit, depuis son espace | 3 | Navigation fluide sur de gros volumes de médias, sur tous les écrans |
+| 9. Galerie en temps réel : chaque média envoyé apparaît aussitôt chez tous les invités et l'organisateur | 5 | Des dizaines d'écrans connectés en même temps pendant toute la soirée — gardé car c'est le cœur de valeur |
+| 10. Zip de tout l'événement, préparé à la fermeture, un dossier par invité (suffixé en cas d'homonymie : deux contributeurs = deux dossiers) ; téléchargé par l'organisateur | 4 | Archive de plusieurs dizaines de Go, prête sans que l'organisateur attende devant l'écran |
+| 11. Suppression automatique des médias et du zip : à la fin de la conservation (2 semaines après la fermeture par défaut ; l'organisateur peut la raccourcir, jamais l'allonger) si le zip a été téléchargé au moins une fois ; sinon repoussée, avec un avertissement dans l'espace de l'organisateur, jusqu'à un plafond absolu de 30 jours après la fermeture, où elle a lieu quoi qu'il arrive | 3 | Plusieurs cas, déclenchés par le temps ; une erreur détruit des souvenirs ou garde des données trop longtemps |
+| 12. Quota de 50 Go par événement : jauge pour l'organisateur, envoi refusé avec un message clair une fois plein | 2 | Un plafond vérifié à chaque envoi |
+| 13. Exclusion d'un invité : depuis la galerie filtrée sur son nom, l'organisateur l'exclut tant que l'événement est ouvert ; tous ses médias sont supprimés définitivement (mêmes effets qu'à la ligne 7), il ne peut plus rien voir ni envoyer pour cet événement et voit un message clair. Le moyen de reconnaître son appareil doit résister autant que raisonnablement possible à la navigation privée ; une adresse IP ne suffit pas (Wi-Fi de salle et 4G partagent une même IP) | 4 | Reconnaître un appareil sans compte, dans le cadre du RGPD et d'ePrivacy |
+| 14. E-mail à l'organisateur quand le zip est prêt, avec un lien vers son espace | 3 | Envoi par un service externe ; un e-mail perdu laisse l'organisateur sans nouvelles |
 
 Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / several states · 4 integrations, payments, roles · 5 real-time, migrations, external systems. A 5 is an out-of-scope candidate — keep it only if it IS the core value.
 
-Chronologie d'un événement : pré-création → ouverture (consomme 1 jeton) → fermeture (manuelle,
-ou automatique au plus tard 2 semaines après l'ouverture ; génération du zip) → conservation
-(durée choisie par l'organisateur, 2 semaines maximum après la fermeture) → suppression
-automatique (règle de la ligne 11).
+Chronologie d'un événement : pré-création (sans date) → confirmation de la date d'ouverture
+(irréversible, consomme 1 jeton ; QR code et PDF disponibles) → ouverture automatique à la date
+→ fermeture (manuelle à tout moment, sinon automatique 2 semaines après ; préparation du zip, e-mail à l'organisateur ; page
+invité inaccessible) → conservation (2 semaines par défaut, raccourcissable ; galerie visible
+de l'organisateur seul) → suppression automatique (règle de la ligne 11).
 
 Limite assumée : sans compte invité, une personne déterminée peut contourner l'exclusion. Le but
 est d'arrêter le perturbateur ordinaire.
 
 ### Out of scope
 - Compilations, montages ou tris par IA
+- Diaporama automatique ou mode plein écran défilant seul
 - Application mobile native (iOS, Android)
 - Comptes invités, connexion des invités
+- Téléchargement d'un média à l'unité, par quiconque ; téléchargement par les invités
+- Réouverture d'un événement fermé
+- Ouverture manuelle anticipée ; modification d'une date d'ouverture confirmée
+- Tout autre e-mail à l'organisateur que « zip prêt »
 - Abonnement (le modèle est le jeton par événement)
+- Toute remise : par lot de jetons, pour les professionnels, codes promo
+- Tout autre moyen de paiement que celui retenu
 - Formules multiples ou options payantes (stockage au-delà de 50 Go, conservation prolongée)
 - Plusieurs organisateurs ou co-administrateurs sur un même événement ; comptes d'équipe pour les agences
-- Espace distinct pour le client du professionnel (il utilise la galerie partagée)
+- Espace distinct pour le client du professionnel (il est un invité)
 - Marque blanche : personnalisation de la page, du PDF ou du domaine aux couleurs du professionnel
 - Édition des médias (recadrage, filtres)
 - Likes, commentaires, réactions
@@ -86,33 +110,38 @@ est d'arrêter le perturbateur ordinaire.
 ### Differentiation
 - Aucune application ni compte côté invité : il scanne le QR code et envoie ses photos en deux gestes.
 - Qualité d'origine des photos et vidéos.
-- L'organisateur gère tout depuis une seule page : galerie, modération, ouverture et fermeture, QR code, téléchargement du zip (un dossier par invité).
-- Galerie et diaporama en temps réel pendant l'événement.
+- L'organisateur gère tout depuis une seule page : galerie, modération, exclusion, date d'ouverture, QR code, téléchargement du zip (un dossier par invité).
+- Galerie en temps réel pendant l'événement.
 - Modération a posteriori et exclusion d'un perturbateur.
 - Paiement par jeton, 1 jeton = 1 événement, sans abonnement.
 - Suppression automatique des médias après une durée fixée — argument RGPD.
 
 ## Constraints
-- **Réglementaire :** RGPD — données nominatives des invités (nom, prénom), suppression
-  automatique, plafond de conservation. L'identification d'appareil utilisée pour l'exclusion
-  est encadrée (RGPD, directive ePrivacy : information, voire consentement) ; régime exact à
-  vérifier.
-- **Paiement :** Stripe.
+- **Réglementaire :** RGPD — données nominatives des invités (nom, prénom), mention avant le
+  premier envoi, suppression automatique, plafond de conservation. La reconnaissance d'appareil
+  qui définit un invité est encadrée (RGPD, directive ePrivacy : information, voire
+  consentement) ; régime exact à vérifier avant les features 5, 7 et 13.
+- **Paiement :** Stripe, seul moyen de paiement ; il fournit les factures.
+- **Prix :** 79 € par jeton (1 événement), sans TVA (micro-entreprise en franchise de TVA, seuil
+  de 37 500 € de CA pour les services en 2026, à reconfirmer). À ajuster selon le critère de
+  succès 4 et les prix des concurrents.
+- **Économie :** reste estimé de 50 à 60 € par événement après cotisations sociales (21,2 % en
+  BIC ou 25,6 % en BNC en 2026, classification à confirmer), frais de paiement et stockage.
+  Frais fixes visés : 20 € par mois au plus.
 - **Stockage :** 50 Go par événement.
-- **Budget :** le prix du jeton est calculé à partir du coût de stockage, du coût de sortie du
-  zip et de la marge visée ; montant à définir.
-- **Délai :** une première mise en production sous quelques jours (compte, événement, page
-  invité, envoi, galerie) ; le reste suit story par story.
+- **Délai :** première mise en production (compte, événement, page invité, envoi, galerie) au
+  plus tard le 2027-01-12 ; le reste suit story par story.
 - **Technique :** aucune stack imposée ; décidée par `/ztp-architect`.
 
 ## Success criteria
-1. Les 13 fonctionnalités du périmètre sont déployées et fonctionnent en production, chaque
-   story ayant passé sa review et son test de fumée.
-2. Première mise en production sous quelques jours : compte organisateur, création d'événement,
-   page invité, envoi de médias, galerie.
+1. Les 14 fonctionnalités du périmètre sont déployées et fonctionnent en production.
+2. Première mise en production au plus tard le 2027-01-12 : compte organisateur, création
+   d'événement, page invité, envoi de médias, galerie.
 3. Signal de l'hypothèse : lors d'un premier événement test, au moins 40 % des invités présents
-   envoient au moins un média.
-4. Temps gagné : sur cet événement test, aucune relance nécessaire de l'organisateur, et zip
+   (nombre fourni par l'organisateur) envoient au moins un média.
+4. Disposition à payer : au moins 3 événements payés sur les 10 premiers organisateurs inscrits.
+5. Temps gagné : sur l'événement test, aucune relance nécessaire de l'organisateur, et zip
    complet disponible moins de 24 h après la fermeture.
-5. Disposition à payer : au moins 3 événements payés sur les 10 premiers organisateurs inscrits.
 6. Aucun média stocké au-delà du plafond de 30 jours après la fermeture.
+7. Rentabilité : au 12e mois après la première mise en production, au moins 25 événements
+   payés par mois (environ 2 000 € de CA mensuel, ≥ 1 200 € net).
