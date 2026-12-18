@@ -68,10 +68,11 @@ Source: docs/prd.md (feature 3)
 ### Acceptance criteria
 - [ ] AC1 — L'organisateur choisit une quantité (1 ou plus) et voit le total à 79 € par jeton avant de payer.
 - [ ] AC2 — Un paiement accepté crédite le solde du nombre de jetons achetés, et le solde affiché est à jour dans l'espace organisateur.
-- [ ] AC3 — Une confirmation de paiement reçue deux fois ne crédite le solde qu'une seule fois.
-- [ ] AC4 — Une confirmation de paiement qui arrive après le retour de l'organisateur sur le site crédite quand même le solde.
-- [ ] AC5 — Un paiement refusé ou abandonné ne crédite rien et l'organisateur voit que l'achat n'a pas abouti.
-- [ ] AC6 — La facture de l'achat est fournie par le prestataire de paiement et accessible à l'organisateur.
+- [ ] AC3 — Un nouvel achat s'ajoute au solde existant, sans limite du nombre d'achats.
+- [ ] AC4 — Une confirmation de paiement reçue deux fois ne crédite le solde qu'une seule fois.
+- [ ] AC5 — Une confirmation de paiement qui arrive après le retour de l'organisateur sur le site crédite quand même le solde.
+- [ ] AC6 — Un paiement refusé ou abandonné ne crédite rien et l'organisateur voit que l'achat n'a pas abouti.
+- [ ] AC7 — La facture de l'achat est fournie par le prestataire de paiement et accessible à l'organisateur.
 
 ### Dependencies
 s01-compte-organisateur
@@ -104,30 +105,10 @@ s02-creer-evenement, s03-acheter-jetons
 ### Agentic notes
 Un jeton consommé à tort ne se récupère pas : la consommation et le changement d'état se font
 ensemble ou pas du tout (AC6). Le fuseau horaire est choisi par l'organisateur pour chaque événement ;
-l'ouverture et la fermeture automatiques (s06) se calculent dans ce fuseau. Hors périmètre : modifier une date confirmée, ouverture manuelle
+l'ouverture et la fermeture automatiques (s05) se calculent dans ce fuseau. Hors périmètre : modifier une date confirmée, ouverture manuelle
 anticipée, choix de l'heure d'ouverture.
 
-## Story s05-qr-code-pdf — Télécharger le QR code et le PDF
-Source: docs/prd.md (feature 4)
-
-**As a** organisateur **I want** télécharger le QR code et un PDF à imprimer portant le nom de l'événement **so that** je les pose sur les tables avant l'événement.
-
-### Complexity
-2
-
-### Acceptance criteria
-- [ ] AC1 — Pour un événement à date confirmée, l'organisateur télécharge un QR code qui mène à la page invité de cet événement.
-- [ ] AC2 — Le PDF à imprimer contient ce QR code et le nom actuel de l'événement (un nom modifié avant l'ouverture apparaît dans le PDF téléchargé ensuite).
-- [ ] AC3 — Pour un événement pré-créé (date non confirmée), le QR code et le PDF ne sont pas proposés.
-
-### Dependencies
-s04-confirmer-date
-
-### Agentic notes
-L'adresse encodée doit être celle de production, stable et non devinable à partir d'un autre
-événement. Hors périmètre : marque blanche (couleurs, logo ou domaine du professionnel).
-
-## Story s06-cycle-ouverture — Ouverture et fermeture automatiques
+## Story s05-cycle-ouverture — Ouverture et fermeture automatiques
 Source: docs/prd.md (feature 6)
 
 **As a** invité **I want** voir clairement si l'événement est pas encore ouvert, ouvert ou fermé **so that** je sache si je peux envoyer mes photos.
@@ -137,7 +118,7 @@ Source: docs/prd.md (feature 6)
 
 ### Acceptance criteria
 - [ ] AC1 — À 00:00 le jour de la date confirmée, dans le fuseau de l'événement, l'événement passe de « date confirmée » à « ouvert » sans action de l'organisateur.
-- [ ] AC2 — 2 semaines après l'ouverture, à 00:00 dans le fuseau de l'événement, un événement encore ouvert passe à « fermé » sans action de l'organisateur.
+- [ ] AC2 — À 00:00 le 14e jour après la date d'ouverture (date d'ouverture + 14 jours), dans le fuseau de l'événement, un événement encore ouvert passe à « fermé » sans action de l'organisateur.
 - [ ] AC3 — Une date confirmée pour aujourd'hui, après 00:00 dans le fuseau de l'événement, ouvre l'événement aussitôt.
 - [ ] AC4 — Avant l'ouverture, la page invité affiche un message « pas encore ouvert » avec la date d'ouverture.
 - [ ] AC5 — Pendant l'ouverture, la page invité indique que l'événement est ouvert.
@@ -155,6 +136,26 @@ réouverture, ouverture manuelle anticipée. L'entrée invité (s07), l'envoi (s
 (s09) vérifient eux-mêmes l'état de l'événement : cette story ne livre que les états et leurs
 messages.
 
+## Story s06-qr-code-pdf — Télécharger le QR code et le PDF
+Source: docs/prd.md (feature 4)
+
+**As a** organisateur **I want** télécharger le QR code et un PDF à imprimer portant le nom de l'événement **so that** je les pose sur les tables avant l'événement.
+
+### Complexity
+2
+
+### Acceptance criteria
+- [ ] AC1 — Pour un événement à date confirmée, l'organisateur télécharge un QR code qui mène à la page invité de cet événement.
+- [ ] AC2 — Le PDF à imprimer contient ce QR code et le nom actuel de l'événement (un nom modifié avant l'ouverture apparaît dans le PDF téléchargé ensuite).
+- [ ] AC3 — Pour un événement pré-créé (date non confirmée), le QR code et le PDF ne sont pas proposés.
+
+### Dependencies
+s04-confirmer-date, s05-cycle-ouverture
+
+### Agentic notes
+L'adresse encodée doit être celle de production, stable et non devinable à partir d'un autre
+événement. Hors périmètre : marque blanche (couleurs, logo ou domaine du professionnel).
+
 ## Story s07-entrer-invite — Entrer dans l'événement comme invité
 Source: docs/prd.md (feature 5)
 
@@ -171,7 +172,7 @@ Source: docs/prd.md (feature 5)
 - [ ] AC5 — Le même nom saisi depuis un autre appareil crée un autre invité.
 
 ### Dependencies
-s06-cycle-ouverture
+s05-cycle-ouverture
 
 ### Agentic notes
 Un invité = un appareil reconnu + le nom et le prénom saisis (PRD). Cette identité porte la
@@ -306,7 +307,8 @@ Source: docs/prd.md (feature 7)
 - [ ] AC2 — L'organisateur peut supprimer n'importe quel média de son événement.
 - [ ] AC3 — Un média supprimé disparaît aussitôt de toutes les galeries ouvertes, sans recharger la page.
 - [ ] AC4 — Un média supprimé ne figure plus dans la galerie, même après rechargement.
-- [ ] AC5 — Après la fermeture, plus aucune suppression n'est possible, ni par l'invité ni par l'organisateur.
+- [ ] AC5 — Le fichier d'un média supprimé n'existe plus dans le stockage.
+- [ ] AC6 — Après la fermeture, plus aucune suppression n'est possible, ni par l'invité ni par l'organisateur.
 
 ### Dependencies
 s11-galerie-direct
@@ -375,11 +377,11 @@ Source: docs/prd.md (feature 6)
 
 ### Acceptance criteria
 - [ ] AC1 — L'organisateur ferme un événement ouvert après un avertissement indiquant que c'est définitif.
-- [ ] AC2 — Après la fermeture manuelle, l'événement est « fermé » avec les mêmes effets qu'une fermeture automatique (s06).
+- [ ] AC2 — Après la fermeture manuelle, l'événement est « fermé » avec les mêmes effets qu'une fermeture automatique (s05).
 - [ ] AC3 — Un événement fermé ne propose plus l'action de fermeture et ne peut pas être rouvert.
 
 ### Dependencies
-s06-cycle-ouverture
+s05-cycle-ouverture
 
 ### Agentic notes
 Une seule transition de fermeture, appelée par l'action manuelle et par l'échéance automatique :
@@ -443,7 +445,6 @@ Source: docs/prd.md (features 8, 10)
 - [ ] AC1 — Après la fermeture, l'organisateur voit toujours la galerie de son événement depuis son espace, avec les filtres.
 - [ ] AC2 — Quand le zip est prêt, l'organisateur le télécharge depuis l'espace de l'événement.
 - [ ] AC3 — Seul l'organisateur de l'événement peut télécharger le zip ; toute autre personne, invité compris, en est empêchée.
-- [ ] AC4 — L'espace de l'événement affiche la date de suppression automatique : 30 jours après la fermeture.
 
 ### Dependencies
 s17-preparer-zip
@@ -461,10 +462,11 @@ Source: docs/prd.md (feature 11)
 3
 
 ### Acceptance criteria
-- [ ] AC1 — 30 jours après la fermeture, tous les médias et le zip de l'événement sont effacés du stockage, sans action de l'organisateur.
-- [ ] AC2 — Au même moment, les invités de l'événement (noms, prénoms, reconnaissance d'appareil, exclusions) sont supprimés.
-- [ ] AC3 — Après la suppression, l'événement reste dans la liste de l'organisateur, marqué comme supprimé, sans galerie, sans zip ni invités.
-- [ ] AC4 — Avant ces 30 jours, rien n'est supprimé, que le zip ait été téléchargé ou non.
+- [ ] AC1 — Après la fermeture, l'espace de l'événement affiche la date de suppression automatique : 30 jours après la fermeture.
+- [ ] AC2 — 30 jours après la fermeture, tous les médias et le zip de l'événement sont effacés du stockage, sans action de l'organisateur.
+- [ ] AC3 — Au même moment, les invités de l'événement (noms, prénoms, reconnaissance d'appareil, exclusions) sont supprimés.
+- [ ] AC4 — Après la suppression, l'événement reste dans la liste de l'organisateur, marqué comme supprimé, sans galerie, sans zip ni invités.
+- [ ] AC5 — Avant ces 30 jours, rien n'est supprimé, que le zip ait été téléchargé ou non.
 
 ### Dependencies
 s19-telecharger-zip
