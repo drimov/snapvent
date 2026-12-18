@@ -46,6 +46,8 @@ Source: docs/prd.md (feature 2)
 - [ ] AC3 — La liste d'un organisateur ne montre que ses propres événements, avec leur nom et leur état.
 - [ ] AC4 — Un organisateur qui ouvre l'URL de l'événement d'un autre organisateur n'y a pas accès.
 - [ ] AC5 — La création ne consomme aucun jeton.
+- [ ] AC6 — Tant que l'événement n'est pas ouvert, l'organisateur peut modifier son nom ; un nom vide est refusé.
+- [ ] AC7 — Une fois l'événement ouvert, son nom n'est plus modifiable.
 
 ### Dependencies
 s01-compte-organisateur
@@ -90,21 +92,21 @@ Source: docs/prd.md (feature 6)
 3
 
 ### Acceptance criteria
-- [ ] AC1 — L'organisateur peut fixer une date d'ouverture égale à aujourd'hui ou plus tard ; une date passée est refusée avec un message.
-- [ ] AC2 — Avant la confirmation, un avertissement indique qu'elle est irréversible et consomme 1 jeton ; annuler l'avertissement ne change rien.
+- [ ] AC1 — L'organisateur choisit le fuseau horaire de l'événement et fixe une date d'ouverture égale à aujourd'hui ou plus tard dans ce fuseau ; une date passée est refusée avec un message.
+- [ ] AC2 — Confirmer ouvre une fenêtre de confirmation qui indique que c'est irréversible et consomme 1 jeton. Annuler dans cette fenêtre ne fait rien : aucun jeton consommé, la date reste modifiable.
 - [ ] AC3 — Confirmer avec un solde d'au moins 1 jeton retire 1 jeton du solde et passe l'événement à l'état « date confirmée ».
 - [ ] AC4 — Confirmer avec un solde à zéro est refusé avec un message qui renvoie vers l'achat de jetons ; l'événement reste pré-créé.
-- [ ] AC5 — Une fois confirmée, la date n'est plus modifiable.
-- [ ] AC6 — Deux confirmations envoyées en même temps ne consomment qu'un seul jeton.
+- [ ] AC5 — Une fois confirmés, la date et le fuseau ne sont plus modifiables.
+- [ ] AC6 — Deux confirmations du même événement reçues en même temps (double clic, deux onglets) ne consomment qu'un seul jeton.
 
 ### Dependencies
 s02-creer-evenement, s03-acheter-jetons
 
 ### Agentic notes
 Un jeton consommé à tort ne se récupère pas : la consommation et le changement d'état se font
-ensemble ou pas du tout (AC6). Fuseau horaire de la date : à trancher à la recherche, le PRD ne
-le dit pas (public français). Hors périmètre : modifier une date confirmée, ouverture manuelle
-anticipée.
+ensemble ou pas du tout (AC6). Le fuseau horaire est choisi par l'organisateur pour chaque événement ;
+l'ouverture et la fermeture automatiques (s06) se calculent dans ce fuseau. Hors périmètre : modifier une date confirmée, ouverture manuelle
+anticipée, choix de l'heure d'ouverture.
 
 ## Story s05-qr-code-pdf — Télécharger le QR code et le PDF
 Source: docs/prd.md (feature 4)
@@ -116,7 +118,7 @@ Source: docs/prd.md (feature 4)
 
 ### Acceptance criteria
 - [ ] AC1 — Pour un événement à date confirmée, l'organisateur télécharge un QR code qui mène à la page invité de cet événement.
-- [ ] AC2 — Le PDF à imprimer contient ce QR code et le nom de l'événement.
+- [ ] AC2 — Le PDF à imprimer contient ce QR code et le nom actuel de l'événement (un nom modifié avant l'ouverture apparaît dans le PDF téléchargé ensuite).
 - [ ] AC3 — Pour un événement pré-créé (date non confirmée), le QR code et le PDF ne sont pas proposés.
 
 ### Dependencies
@@ -135,8 +137,8 @@ Source: docs/prd.md (feature 6)
 3
 
 ### Acceptance criteria
-- [ ] AC1 — À la date confirmée, l'événement passe de « date confirmée » à « ouvert » sans action de l'organisateur.
-- [ ] AC2 — 2 semaines après l'ouverture, un événement encore ouvert passe à « fermé » sans action de l'organisateur.
+- [ ] AC1 — À 00:00 le jour de la date confirmée, dans le fuseau de l'événement, l'événement passe de « date confirmée » à « ouvert » sans action de l'organisateur.
+- [ ] AC2 — 2 semaines après l'ouverture, à 00:00 dans le fuseau de l'événement, un événement encore ouvert passe à « fermé » sans action de l'organisateur.
 - [ ] AC3 — Avant l'ouverture, la page invité affiche un message « pas encore ouvert » avec la date d'ouverture, et ne permet aucun envoi.
 - [ ] AC4 — Pendant l'ouverture, la page invité permet d'entrer dans l'événement.
 - [ ] AC5 — Après la fermeture, la page invité affiche un message « fermé » et ne donne accès ni à la galerie ni à l'envoi.
@@ -185,7 +187,7 @@ Source: docs/prd.md (feature 5)
 
 ### Acceptance criteria
 - [ ] AC1 — Un invité entré dans un événement ouvert envoie une ou plusieurs photos et vidéos ; chaque fichier reçu est identique à l'original (même taille, même contenu).
-- [ ] AC2 — Un fichier de plusieurs centaines de Mo arrive complet.
+- [ ] AC2 — Une vidéo de 1 Go arrive complète.
 - [ ] AC3 — Une coupure réseau pendant un envoi ne produit ni fichier tronqué ni doublon ; l'invité voit quels fichiers ont échoué et peut les renvoyer.
 - [ ] AC4 — Un fichier qui n'est ni une photo ni une vidéo est refusé avec un message.
 - [ ] AC5 — Un média envoyé est rattaché à l'invité qui l'a envoyé et à l'événement.
@@ -322,7 +324,7 @@ Source: docs/prd.md (feature 13)
 - [ ] AC1 — Depuis la galerie filtrée sur un invité, l'organisateur l'exclut, pendant que l'événement est ouvert.
 - [ ] AC2 — Tous les médias de l'invité exclu sont supprimés définitivement, avec les mêmes effets qu'une suppression (s12).
 - [ ] AC3 — L'invité exclu voit un message clair et ne peut plus voir la galerie ni envoyer, même en ressaisissant un autre nom sur le même appareil.
-- [ ] AC4 — L'invité exclu ne retrouve pas l'accès en rouvrant la page dans une fenêtre de navigation privée du même navigateur, autant que raisonnablement possible.
+- [ ] AC4 — Après exclusion, rouvrir la page de l'événement dans une fenêtre de navigation privée du même navigateur affiche toujours le message d'exclusion.
 - [ ] AC5 — Les autres invités qui partagent le même Wi-Fi ou la même adresse IP ne sont pas bloqués.
 - [ ] AC6 — Après la fermeture, l'exclusion n'est plus proposée.
 
@@ -333,8 +335,8 @@ s12-supprimer-media
 Risque (4) : reconnaître un appareil sans compte, de façon qui résiste à la navigation privée,
 dans le cadre du RGPD et d'ePrivacy (régime à vérifier avant cette story). Une adresse IP ne
 suffit pas. Limite assumée (PRD) : une personne déterminée peut contourner ; le but est
-d'arrêter le perturbateur ordinaire. Préciser à la recherche ce que « raisonnablement
-possible » couvre pour AC4.
+d'arrêter le perturbateur ordinaire. Vérifier à la recherche que AC4 est faisable
+de façon fiable ; sinon, le critère revient à l'humain avant le plan.
 
 ## Story s15-fermer-evenement — Fermer l'événement plus tôt
 Source: docs/prd.md (feature 6)
@@ -425,15 +427,16 @@ plusieurs dizaines de Go : le téléchargement doit pouvoir reprendre après une
 ## Story s19-suppression-auto — Supprimer automatiquement l'événement après 30 jours
 Source: docs/prd.md (feature 11)
 
-**As a** organisateur **I want** que les médias et le zip soient supprimés automatiquement 30 jours après la fermeture **so that** les données des invités ne soient pas gardées plus que nécessaire.
+**As a** organisateur **I want** que les médias, le zip et les invités soient supprimés automatiquement 30 jours après la fermeture **so that** les données des invités ne soient pas gardées plus que nécessaire.
 
 ### Complexity
 2
 
 ### Acceptance criteria
 - [ ] AC1 — 30 jours après la fermeture, tous les médias et le zip de l'événement sont effacés du stockage, sans action de l'organisateur.
-- [ ] AC2 — Après la suppression, l'espace organisateur indique que les médias ont été supprimés ; la galerie et le zip ne sont plus accessibles.
-- [ ] AC3 — Avant ces 30 jours, rien n'est supprimé, que le zip ait été téléchargé ou non.
+- [ ] AC2 — Au même moment, les invités de l'événement (noms, prénoms, reconnaissance d'appareil, exclusions) sont supprimés.
+- [ ] AC3 — Après la suppression, l'événement reste dans la liste de l'organisateur, marqué comme supprimé, sans galerie, sans zip ni invités.
+- [ ] AC4 — Avant ces 30 jours, rien n'est supprimé, que le zip ait été téléchargé ou non.
 
 ### Dependencies
 s18-telecharger-zip
