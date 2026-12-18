@@ -1,58 +1,55 @@
 # Revue des stories — snapvent
 
-> J'ai relu `docs/stories.md` avec un regard neuf, en le comparant à `docs/prd.md`. Chaque problème est classé : critique, majeur ou mineur.
+> Revue à froid de `docs/stories.md` par rapport à `docs/prd.md`. Aucune intention liée : c'est le découpage initial. Chaque problème est classé critique, majeur ou mineur.
 
-Sources relues : `docs/prd.md` et `docs/stories.md`, au commit b9ac063 sur `main`. Aucun intent n'est lié : c'est le découpage initial, et chaque story cite le PRD comme source.
+Sources relues : `docs/prd.md` et `docs/stories.md`, au commit `0b5b88d` sur `main`. Aucune intention n'est liée et aucune source n'était inaccessible. `docs/reviews/` n'a pas été lu.
 
 ## Couverture du périmètre
 | Fonctionnalité du PRD | Couverte par | OK ? |
 |---|---|---|
 | 1. Compte organisateur | s01 | ✅ |
-| 2. Liste des événements, pré-création avec un nom, nom modifiable jusqu'à l'ouverture | s02 (AC1–AC7) | ✅ |
-| 3. Achat de jetons, solde visible, factures | s03 | ✅ |
-| 4. QR code et PDF dès la date confirmée | s05 | ✅ |
+| 2. Liste et pré-création, nom modifiable avant l'ouverture | s02, et s06 AC8 pour le verrouillage du nom | ✅ |
+| 3. Achat de jetons, solde, factures | s03 | ✅ |
+| 4. QR code et PDF dès la date confirmée | s05 | ✅ (voir constat 1) |
 | 5. Page invité : mention RGPD, nom et prénom, envoi en qualité d'origine | s07, s08 | ✅ |
-| 6. Cycle de vie : fuseau, date, confirmation irréversible, jeton, ouverture et fermeture auto, fermeture manuelle, messages aux invités | s04, s06, s16 | ✅ (voir les remarques sur s06) |
-| 7. Modération a posteriori, suppression définitive (sortie du zip, place rendue au quota, disparition en direct) | s13, s14 AC3, s17 AC4 | ✅ |
-| 8. Galerie : liste, filtres, défilement ; visible des invités seulement tant que l'événement est ouvert, de l'organisateur après la fermeture | s09, s10, s19 AC1 | ⚠️ La règle « l'invité ne voit plus la galerie après la fermeture » n'est vérifiable dans aucune story qui construit la galerie (voir finding 1) |
+| 6. Cycle de vie : fuseau, confirmation irréversible, 1 jeton, ouverture et fermeture auto, fermeture manuelle, pas de réouverture, messages | s04, s06, s16 | ✅ |
+| 7. Modération a posteriori : suppression définitive, sortie du zip, quota rendu, disparition en direct | s13, s14 AC3, s17 AC4 | ✅ |
+| 8. Galerie : liste, filtres, défilement, visibilité selon l'état et le rôle | s09, s10, s19 AC1 | ✅ |
 | 9. Galerie en temps réel | s11, s12, s13 AC3 | ✅ |
-| 10. Zip préparé à la fermeture, un dossier par invité, téléchargé par l'organisateur | s17, s19 | ✅ |
-| 11. Suppression automatique à 30 jours, date affichée, événement gardé dans la liste et marqué « supprimé » | s20, s19 AC4 | ✅ |
+| 10. Zip, un dossier par invité, suffixe en cas d'homonymie, téléchargé par l'organisateur | s17, s19 | ✅ |
+| 11. Suppression automatique après 30 jours, date affichée, événement marqué supprimé | s20, s19 AC4 | ✅ |
 | 12. Quota de 50 Go, jauge, refus d'envoi | s14 | ✅ |
 | 13. Exclusion d'un invité | s15 | ✅ |
 | 14. E-mail « zip prêt » | s18 | ✅ |
 
-- [x] Chaque fonctionnalité du tableau « In scope (core loop) » est livrée par au moins une story
-- [x] Intents liés : sans objet (découpage initial, aucun intent)
+- [x] Chaque fonctionnalité du tableau « In scope (core loop) » du PRD est livrée par au moins une story.
+- [x] Intentions liées : aucune pour ce découpage initial.
 
 ## Périmètre
-- [x] Aucune exclusion du PRD n'est modifiée (aucun intent requis)
-- [x] Aucune story ne sort du périmètre. J'ai vérifié : remboursement, remise, abonnement, heure d'ouverture, ouverture anticipée, réouverture, autre e-mail, téléchargement à l'unité, marque blanche, diaporama. Tous sont exclus explicitement ou absents.
+- [x] Aucune exclusion du PRD n'est modifiée. Les notes rappellent ce qui est hors périmètre : choix de l'heure, réouverture, ouverture anticipée, remises, marque blanche, téléchargement à l'unité, autres e-mails.
+- [x] Aucune story ne dépasse le périmètre. La reprise du téléchargement en s19 est une contrainte d'implémentation, pas une fonctionnalité ajoutée.
 
 ## Qualité des stories
-- [x] Chaque story est une tranche livrable de bout en bout, aucune n'est une couche technique
-- [ ] Chaque critère d'acceptation peut devenir un test. s06 AC4 et AC5 ne peuvent pas l'être au moment où s06 est livrée (finding 1).
-- [x] Les notes pour l'agent sont présentes et utiles
-- [x] La complexité est notée. Il n'y a aucun 5 : la fonctionnalité 9, notée 5 dans le PRD, est découpée en s11, s12 et une partie de s13. Chaque 4 (s03, s08, s11, s13, s15, s17, s18) indique son risque.
+- [x] Chaque story est une tranche livrable de bout en bout, sans couche technique déguisée.
+- [x] Chaque critère d'acceptation peut devenir un test. Deux réserves mineures (constats 4 et 5).
+- [x] Les notes pour l'agent sont présentes et utiles : risques, pièges, rappels RGPD et ePrivacy avant s07, s13 et s15.
+- [x] La complexité est notée partout. La fonctionnalité 9, notée 5 dans le PRD, est découpée en s11 (4), s12 (3) et s13 AC3. Chaque 4 (s03, s08, s11, s13, s15, s17, s18) énonce son risque.
 
 ## La liste dans son ensemble
-- [ ] Ordre de dépendance exécutable : il n'y a pas de cycle, mais il y a une référence en avant dans s06 (finding 1). s02 AC7 en contient une légère (finding 3).
-- [x] Les identifiants sont bien formés (`s<number>-<slug>`), uniques et stables (s01 à s20)
-- [ ] Pas de chevauchement : il y en a un léger entre s13 AC4 et s14 AC3 (finding 4)
+- [ ] Ordre des dépendances : aucun cycle, mais une référence en avant (constat 1).
+- [x] Identifiants `s01` à `s20` bien formés, uniques et séquentiels.
+- [x] Pas de chevauchement réel. Les découpages s11/s12/s13 et s13/s14/s17 sont explicites et renvoient l'un à l'autre. Une réserve mineure sur s19 (constat 3).
 
-## Findings
-1. **majeur — s06-cycle-ouverture.** Référence en avant. AC4 (« la page invité permet d'entrer dans l'événement ») dépend de l'entrée invité, livrée par s07. AC5 (« ne donne accès ni à la galerie ni à l'envoi ») dépend de la galerie et de l'envoi, livrés par s08 et s09. Au moment de s06, ces tests passeraient sans rien vérifier.
-   - Côté envoi, s08 AC6 reprend la règle.
-   - Côté galerie, aucune story ne reprend la règle du PRD (fonctionnalité 8 et tableau des rôles) : l'invité ne voit plus la galerie après la fermeture. s09 AC1 ne parle que de « pendant l'ouverture ». La règle n'est donc vérifiée nulle part dans la couche qui la porte.
-   - Correction attendue : ajouter à s09 un critère du type « après la fermeture, un invité ne peut plus voir la galerie, même par une requête directe ». Il pourrait aussi couvrir l'arrêt du flux en direct de s11. Ramener ensuite s06 AC4 et AC5 à ce que s06 livre : les messages d'état.
-2. **mineur — s06-cycle-ouverture AC1.** Le PRD autorise une date d'ouverture « aujourd'hui ». Si la confirmation a lieu après 00:00 ce jour-là, l'échéance de 00:00 est déjà passée. Aucun critère ne dit que l'événement s'ouvre alors immédiatement. Un déclenchement planifié à 00:00 pourrait le manquer. Il faudrait ajouter un critère explicite.
-3. **mineur — s02-creer-evenement AC7.** « Une fois l'événement ouvert, son nom n'est plus modifiable » : l'état « ouvert » n'est atteignable qu'à partir de s06. Ce n'est acceptable que si le test pose cet état directement. Une précision dans les notes suffirait, sinon il faut déplacer le critère dans s06.
-4. **mineur — s13-supprimer-media AC4 et s14-quota-evenement AC3.** Les deux revendiquent la même règle : le volume ou la jauge baisse après une suppression. La notion de quota n'existe qu'à partir de s14. Il faudrait garder la règle à un seul endroit.
-5. **mineur — s13-supprimer-media.** Les contraintes du PRD demandent de vérifier le régime RGPD et ePrivacy avant les fonctionnalités 5, 7 et 13. s07 et s15 le rappellent dans leurs notes, mais pas s13 (fonctionnalité 7). La note est manquante.
-6. **mineur — s15-exclure-invite AC4.** Le critère exige sans réserve que l'exclusion résiste à la navigation privée, alors que le PRD dit « autant que raisonnablement possible ». La note prévoit de renvoyer la question à l'humain si ce n'est pas faisable. C'est cohérent, mais le critère est plus strict que sa source. Il faudrait aligner le texte sur le PRD ou garder l'escalade telle quelle, en connaissance de cause.
+## Constats
+1. **Majeur — s05-qr-code-pdf : référence en avant.** AC1 exige un QR code « qui mène à la page invité de cet événement ». Or la page invité n'apparaît qu'en s06 (AC4 à AC6), et s05 ne dépend que de s04 et passe avant s06. Si s05 est livrée seule, le QR code mène en production vers une page qui n'existe pas, et AC1 ne peut pas être vérifié tel qu'il est écrit. Deux corrections possibles : ajouter s06 aux dépendances de s05 et la placer après s06, ou reformuler AC1 pour dire que le QR code encode l'adresse de la page invité de l'événement.
+2. **Mineur — s15-exclure-invite, AC4.** Le PRD demande une résistance à la navigation privée « autant que raisonnablement possible ». AC4 en fait une obligation absolue : la page « affiche toujours le message d'exclusion ». La note prévoit bien de renvoyer le critère à l'humain s'il est infaisable, mais le critère reste plus strict que la source.
+3. **Mineur — s19-telecharger-zip.** La story regroupe deux choses : la galerie de l'organisateur après la fermeture (AC1) et le téléchargement du zip (AC2, AC3). AC4 affiche une date de suppression automatique alors que cette suppression n'est livrée qu'en s20. Livrée seule, s19 annonce donc un comportement pas encore en place. Ce point est acceptable, mais AC4 serait plus juste dans s20, ou avec s20 en production avant s19.
+4. **Mineur — s06-cycle-ouverture, AC2.** « 2 semaines après l'ouverture, à 00:00 » est ambigu quand l'ouverture a eu lieu en cours de journée (AC3). Il faudrait préciser que l'échéance part de la date d'ouverture (date + 14 jours, 00:00 dans le fuseau) et non de l'instant d'ouverture.
+5. **Mineur — s13-supprimer-media.** Le PRD dit qu'une suppression est définitive, mais l'effacement réel du fichier dans le stockage n'apparaît que dans les notes. Aucun critère ne le teste : AC4 ne vérifie que la galerie.
+6. **Mineur — s03-acheter-jetons.** Le rachat sans limite (fonctionnalité 3) n'a pas de critère explicite. Il manque un critère du type « un second achat s'ajoute au solde existant ».
 
 ## Verdict
-Les stories sont prêtes, puisqu'il n'y a aucun critique. Je recommande quand même de corriger le finding 1 avant `/ztp-architect` : une règle d'accès du PRD resterait sinon sans test.
+Aucune fonctionnalité du périmètre n'est oubliée, rien ne déborde des exclusions et aucune 5 n'est restée entière. Le constat 1 est à corriger dans `docs/stories.md` avant de lancer `/ztp-research` sur s05. Il ne bloque pas les autres stories.
 
 Max severity: major
 Stories ready: yes
