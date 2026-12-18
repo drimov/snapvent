@@ -199,7 +199,7 @@ s07-entrer-invite
 ### Agentic notes
 Risque (4) : gros fichiers depuis un mobile, sur le réseau instable d'une salle ; aucune
 recompression ni réduction de qualité. Le stockage des médias est choisi par `/ztp-architect`.
-Le quota de 50 Go arrive en s13 : prévoir que la taille de chaque média soit connue.
+Le quota de 50 Go arrive en s14 : prévoir que la taille de chaque média soit connue.
 
 ## Story s09-galerie — Parcourir la galerie
 Source: docs/prd.md (feature 8)
@@ -207,7 +207,7 @@ Source: docs/prd.md (feature 8)
 **As a** invité ou organisateur **I want** parcourir les médias de l'événement et passer de l'un à l'autre rapidement **so that** je profite des photos de tout le monde.
 
 ### Complexity
-3
+2
 
 ### Acceptance criteria
 - [ ] AC1 — Pendant l'ouverture, un invité voit la liste des médias de l'événement avec leur auteur.
@@ -256,26 +256,45 @@ Source: docs/prd.md (feature 9)
 
 ### Acceptance criteria
 - [ ] AC1 — Un média envoyé par un invité apparaît dans la galerie déjà ouverte des autres invités et de l'organisateur, sans recharger la page.
-- [ ] AC2 — Un écran qui a perdu la connexion puis la retrouve affiche les médias envoyés pendant la coupure.
-- [ ] AC3 — Un nouveau média respecte les filtres actifs : il n'apparaît pas s'il ne correspond pas au filtre.
-- [ ] AC4 — Un invité ne reçoit jamais les médias d'un autre événement.
+- [ ] AC2 — Un nouveau média respecte les filtres actifs : il n'apparaît pas s'il ne correspond pas au filtre.
+- [ ] AC3 — Un invité ne reçoit jamais les médias d'un autre événement.
 
 ### Dependencies
 s10-filtrer-galerie
 
 ### Agentic notes
-Risque (4) : des dizaines d'écrans connectés en même temps pendant toute la soirée, sur mobile,
-avec des coupures. C'est le cœur de valeur (PRD) : envoi instantané, pas de rafraîchissement
-manuel. La part « disparition en direct » d'un média supprimé est dans s12, pour garder cette
-story sous le 5.
+Risque (4) : des dizaines d'écrans connectés en même temps pendant toute la soirée, sur mobile.
+C'est le cœur de valeur (PRD) : envoi instantané, pas de rafraîchissement manuel ni périodique.
+Le rattrapage après une coupure est dans s12, la disparition en direct d'un média supprimé
+dans s13, pour garder cette story sous le 5. Peut passer à 5 selon les choix de
+`/ztp-architect` : revoir la note à la recherche.
 
-## Story s12-supprimer-media — Supprimer un média
+## Story s12-rattrapage-coupure — Rattraper les médias après une coupure
+Source: docs/prd.md (feature 9)
+
+**As a** invité ou organisateur **I want** retrouver les médias envoyés pendant que ma connexion était coupée **so that** je ne rate rien sur le réseau instable de la salle.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Un écran qui a perdu la connexion puis la retrouve affiche les médias envoyés pendant la coupure, sans recharger la page.
+- [ ] AC2 — Après le rattrapage, aucun média n'apparaît en double.
+
+### Dependencies
+s11-galerie-direct
+
+### Agentic notes
+Coupures fréquentes en salle (Wi-Fi saturé, 4G faible) et écrans de téléphone mis en veille :
+la reprise doit se faire seule, sans action de l'invité.
+
+## Story s13-supprimer-media — Supprimer un média
 Source: docs/prd.md (feature 7)
 
 **As a** invité ou organisateur **I want** supprimer un média tant que l'événement est ouvert **so that** un contenu indésirable disparaisse.
 
 ### Complexity
-3
+4
 
 ### Acceptance criteria
 - [ ] AC1 — Un invité peut supprimer ses propres médias ; il n'a aucun moyen de supprimer ceux d'un autre invité, ni dans l'interface ni par une requête directe.
@@ -288,17 +307,18 @@ Source: docs/prd.md (feature 7)
 s11-galerie-direct
 
 ### Agentic notes
-Suppression définitive : le fichier est réellement effacé du stockage. Le média supprimé ne doit
-jamais entrer dans le zip (s16 lit l'état final). Les droits se vérifient côté serveur (AC1).
+Risque (4) : deux rôles aux droits différents (l'invité ses médias, l'organisateur tous),
+vérifiés côté serveur. Suppression définitive : le fichier est réellement effacé du stockage. Le média supprimé ne doit
+jamais entrer dans le zip (s17 lit l'état final). Les droits se vérifient côté serveur (AC1).
 Hors périmètre : approbation avant publication (la modération est a posteriori).
 
-## Story s13-quota-evenement — Limiter un événement à 50 Go
+## Story s14-quota-evenement — Limiter un événement à 50 Go
 Source: docs/prd.md (feature 12)
 
 **As a** organisateur **I want** voir la place utilisée par mon événement et que les envois s'arrêtent à 50 Go **so that** je sache où j'en suis.
 
 ### Complexity
-2
+3
 
 ### Acceptance criteria
 - [ ] AC1 — L'organisateur voit une jauge de la place utilisée sur 50 Go pour son événement.
@@ -306,13 +326,13 @@ Source: docs/prd.md (feature 12)
 - [ ] AC3 — Après la suppression d'un média, la jauge baisse et la place est de nouveau disponible.
 
 ### Dependencies
-s12-supprimer-media
+s13-supprimer-media
 
 ### Agentic notes
 Piège : plusieurs envois simultanés près de la limite ne doivent pas, ensemble, dépasser 50 Go.
 Hors périmètre : stockage supplémentaire payant.
 
-## Story s14-exclure-invite — Exclure un invité perturbateur
+## Story s15-exclure-invite — Exclure un invité perturbateur
 Source: docs/prd.md (feature 13)
 
 **As a** organisateur **I want** exclure un invité depuis la galerie filtrée sur son nom **so that** un perturbateur ne puisse plus rien voir ni envoyer.
@@ -322,14 +342,14 @@ Source: docs/prd.md (feature 13)
 
 ### Acceptance criteria
 - [ ] AC1 — Depuis la galerie filtrée sur un invité, l'organisateur l'exclut, pendant que l'événement est ouvert.
-- [ ] AC2 — Tous les médias de l'invité exclu sont supprimés définitivement, avec les mêmes effets qu'une suppression (s12).
+- [ ] AC2 — Tous les médias de l'invité exclu sont supprimés définitivement, avec les mêmes effets qu'une suppression (s13).
 - [ ] AC3 — L'invité exclu voit un message clair et ne peut plus voir la galerie ni envoyer, même en ressaisissant un autre nom sur le même appareil.
 - [ ] AC4 — Après exclusion, rouvrir la page de l'événement dans une fenêtre de navigation privée du même navigateur affiche toujours le message d'exclusion.
 - [ ] AC5 — Les autres invités qui partagent le même Wi-Fi ou la même adresse IP ne sont pas bloqués.
 - [ ] AC6 — Après la fermeture, l'exclusion n'est plus proposée.
 
 ### Dependencies
-s12-supprimer-media
+s13-supprimer-media
 
 ### Agentic notes
 Risque (4) : reconnaître un appareil sans compte, de façon qui résiste à la navigation privée,
@@ -338,7 +358,7 @@ suffit pas. Limite assumée (PRD) : une personne déterminée peut contourner ; 
 d'arrêter le perturbateur ordinaire. Vérifier à la recherche que AC4 est faisable
 de façon fiable ; sinon, le critère revient à l'humain avant le plan.
 
-## Story s15-fermer-evenement — Fermer l'événement plus tôt
+## Story s16-fermer-evenement — Fermer l'événement plus tôt
 Source: docs/prd.md (feature 6)
 
 **As a** organisateur **I want** fermer mon événement avant les 2 semaines **so that** les envois s'arrêtent quand je le décide.
@@ -356,9 +376,9 @@ s06-cycle-ouverture
 
 ### Agentic notes
 Une seule transition de fermeture, appelée par l'action manuelle et par l'échéance automatique :
-ne pas dupliquer ce qui se passe à la fermeture (zip en s16, e-mail en s17).
+ne pas dupliquer ce qui se passe à la fermeture (zip en s17, e-mail en s18).
 
-## Story s16-preparer-zip — Préparer le zip de l'événement
+## Story s17-preparer-zip — Préparer le zip de l'événement
 Source: docs/prd.md (feature 10)
 
 **As a** organisateur **I want** que tout l'événement soit préparé en un zip à la fermeture **so that** je récupère tous les médias sans attendre devant l'écran.
@@ -375,7 +395,7 @@ Source: docs/prd.md (feature 10)
 - [ ] AC6 — Une préparation interrompue reprend ou recommence sans produire un zip incomplet marqué comme prêt.
 
 ### Dependencies
-s13-quota-evenement, s14-exclure-invite, s15-fermer-evenement
+s14-quota-evenement, s15-exclure-invite, s16-fermer-evenement
 
 ### Agentic notes
 Risque (4) : archive pouvant atteindre plusieurs dizaines de Go, préparée en tâche de fond ;
@@ -383,13 +403,13 @@ mémoire et disque limités, durée longue. Le critère de succès 5 du PRD dema
 en moins de 24 h. Noms de dossiers : caractères accentués et interdits dans les noms de
 fichiers à gérer.
 
-## Story s17-email-zip-pret — Prévenir l'organisateur que le zip est prêt
+## Story s18-email-zip-pret — Prévenir l'organisateur que le zip est prêt
 Source: docs/prd.md (feature 14)
 
 **As a** organisateur **I want** recevoir un e-mail quand le zip est prêt **so that** je n'aie pas à revenir vérifier.
 
 ### Complexity
-3
+4
 
 ### Acceptance criteria
 - [ ] AC1 — Quand le zip passe à « prêt », un e-mail part à l'adresse du compte de l'organisateur, avec un lien vers l'espace de l'événement.
@@ -397,13 +417,14 @@ Source: docs/prd.md (feature 14)
 - [ ] AC3 — Un échec d'envoi de l'e-mail est retenté et ne bloque pas l'accès au zip depuis l'espace organisateur.
 
 ### Dependencies
-s16-preparer-zip
+s17-preparer-zip
 
 ### Agentic notes
-Service d'envoi externe choisi par `/ztp-architect` ; clés dans `.env.local`. Seul e-mail du
+Risque (4) : intégration d'un service d'envoi externe, qui peut échouer ou répondre en retard ;
+un seul e-mail par zip malgré les reprises. Service choisi par `/ztp-architect` ; clés dans `.env.local`. Seul e-mail du
 produit vers l'organisateur (PRD, hors périmètre : tout autre e-mail). Aucun e-mail aux invités.
 
-## Story s18-telecharger-zip — Voir la galerie et télécharger le zip après la fermeture
+## Story s19-telecharger-zip — Voir la galerie et télécharger le zip après la fermeture
 Source: docs/prd.md (features 8, 10)
 
 **As a** organisateur **I want** revoir la galerie et télécharger le zip après la fermeture **so that** je garde ou remette tous les souvenirs.
@@ -418,19 +439,19 @@ Source: docs/prd.md (features 8, 10)
 - [ ] AC4 — L'espace de l'événement affiche la date de suppression automatique : 30 jours après la fermeture.
 
 ### Dependencies
-s16-preparer-zip
+s17-preparer-zip
 
 ### Agentic notes
 Le lien de téléchargement ne doit pas être partageable indéfiniment ni devinable. Fichier de
 plusieurs dizaines de Go : le téléchargement doit pouvoir reprendre après une coupure.
 
-## Story s19-suppression-auto — Supprimer automatiquement l'événement après 30 jours
+## Story s20-suppression-auto — Supprimer automatiquement l'événement après 30 jours
 Source: docs/prd.md (feature 11)
 
 **As a** organisateur **I want** que les médias, le zip et les invités soient supprimés automatiquement 30 jours après la fermeture **so that** les données des invités ne soient pas gardées plus que nécessaire.
 
 ### Complexity
-2
+3
 
 ### Acceptance criteria
 - [ ] AC1 — 30 jours après la fermeture, tous les médias et le zip de l'événement sont effacés du stockage, sans action de l'organisateur.
@@ -439,7 +460,7 @@ Source: docs/prd.md (feature 11)
 - [ ] AC4 — Avant ces 30 jours, rien n'est supprimé, que le zip ait été téléchargé ou non.
 
 ### Dependencies
-s18-telecharger-zip
+s19-telecharger-zip
 
 ### Agentic notes
 Déclenchée par le temps : se teste avec une horloge injectable. Une erreur détruit des souvenirs
