@@ -47,7 +47,6 @@ Source: docs/prd.md (feature 2)
 - [ ] AC4 — Un organisateur qui ouvre l'URL de l'événement d'un autre organisateur n'y a pas accès.
 - [ ] AC5 — La création ne consomme aucun jeton.
 - [ ] AC6 — Tant que l'événement n'est pas ouvert, l'organisateur peut modifier son nom ; un nom vide est refusé.
-- [ ] AC7 — Une fois l'événement ouvert, son nom n'est plus modifiable.
 
 ### Dependencies
 s01-compte-organisateur
@@ -139,10 +138,12 @@ Source: docs/prd.md (feature 6)
 ### Acceptance criteria
 - [ ] AC1 — À 00:00 le jour de la date confirmée, dans le fuseau de l'événement, l'événement passe de « date confirmée » à « ouvert » sans action de l'organisateur.
 - [ ] AC2 — 2 semaines après l'ouverture, à 00:00 dans le fuseau de l'événement, un événement encore ouvert passe à « fermé » sans action de l'organisateur.
-- [ ] AC3 — Avant l'ouverture, la page invité affiche un message « pas encore ouvert » avec la date d'ouverture, et ne permet aucun envoi.
-- [ ] AC4 — Pendant l'ouverture, la page invité permet d'entrer dans l'événement.
-- [ ] AC5 — Après la fermeture, la page invité affiche un message « fermé » et ne donne accès ni à la galerie ni à l'envoi.
-- [ ] AC6 — Un événement fermé ne repasse jamais à « ouvert ».
+- [ ] AC3 — Une date confirmée pour aujourd'hui, après 00:00 dans le fuseau de l'événement, ouvre l'événement aussitôt.
+- [ ] AC4 — Avant l'ouverture, la page invité affiche un message « pas encore ouvert » avec la date d'ouverture.
+- [ ] AC5 — Pendant l'ouverture, la page invité indique que l'événement est ouvert.
+- [ ] AC6 — Après la fermeture, la page invité affiche un message « fermé ».
+- [ ] AC7 — Un événement fermé ne repasse jamais à « ouvert ».
+- [ ] AC8 — Une fois l'événement ouvert, son nom n'est plus modifiable.
 
 ### Dependencies
 s04-confirmer-date
@@ -150,7 +151,9 @@ s04-confirmer-date
 ### Agentic notes
 Transitions déclenchées par le temps : elles doivent se produire même si personne n'ouvre la
 page à ce moment-là, et se tester sans attendre 2 semaines (horloge injectable). Hors périmètre :
-réouverture, ouverture manuelle anticipée.
+réouverture, ouverture manuelle anticipée. L'entrée invité (s07), l'envoi (s08) et la galerie
+(s09) vérifient eux-mêmes l'état de l'événement : cette story ne livre que les états et leurs
+messages.
 
 ## Story s07-entrer-invite — Entrer dans l'événement comme invité
 Source: docs/prd.md (feature 5)
@@ -216,6 +219,7 @@ Source: docs/prd.md (feature 8)
 - [ ] AC4 — L'organisateur voit la même galerie depuis son espace pendant l'ouverture.
 - [ ] AC5 — Aucun bouton ni lien ne permet de télécharger un média à l'unité.
 - [ ] AC6 — Un invité ne voit jamais les médias d'un autre événement.
+- [ ] AC7 — Après la fermeture, un invité ne voit plus la galerie, ni depuis la page ni par une requête directe.
 
 ### Dependencies
 s08-envoyer-medias
@@ -258,6 +262,7 @@ Source: docs/prd.md (feature 9)
 - [ ] AC1 — Un média envoyé par un invité apparaît dans la galerie déjà ouverte des autres invités et de l'organisateur, sans recharger la page.
 - [ ] AC2 — Un nouveau média respecte les filtres actifs : il n'apparaît pas s'il ne correspond pas au filtre.
 - [ ] AC3 — Un invité ne reçoit jamais les médias d'un autre événement.
+- [ ] AC4 — À la fermeture, le direct s'arrête pour les invités : plus aucun média ne leur parvient.
 
 ### Dependencies
 s10-filtrer-galerie
@@ -300,7 +305,7 @@ Source: docs/prd.md (feature 7)
 - [ ] AC1 — Un invité peut supprimer ses propres médias ; il n'a aucun moyen de supprimer ceux d'un autre invité, ni dans l'interface ni par une requête directe.
 - [ ] AC2 — L'organisateur peut supprimer n'importe quel média de son événement.
 - [ ] AC3 — Un média supprimé disparaît aussitôt de toutes les galeries ouvertes, sans recharger la page.
-- [ ] AC4 — Un média supprimé ne figure plus dans la galerie et sa taille n'est plus comptée dans le volume de l'événement.
+- [ ] AC4 — Un média supprimé ne figure plus dans la galerie, même après rechargement.
 - [ ] AC5 — Après la fermeture, plus aucune suppression n'est possible, ni par l'invité ni par l'organisateur.
 
 ### Dependencies
@@ -308,7 +313,9 @@ s11-galerie-direct
 
 ### Agentic notes
 Risque (4) : deux rôles aux droits différents (l'invité ses médias, l'organisateur tous),
-vérifiés côté serveur. Suppression définitive : le fichier est réellement effacé du stockage. Le média supprimé ne doit
+vérifiés côté serveur. Suppression définitive : le fichier est réellement effacé du stockage.
+Régime RGPD et ePrivacy à vérifier avant cette story (PRD, contraintes, feature 7).
+La place rendue au quota est vérifiée dans s14. Le média supprimé ne doit
 jamais entrer dans le zip (s17 lit l'état final). Les droits se vérifient côté serveur (AC1).
 Hors périmètre : approbation avant publication (la modération est a posteriori).
 
